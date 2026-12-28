@@ -79,7 +79,8 @@ public sealed class StoreFactory
         var options=new DbContextOptionsBuilder<MusicContext>().UseSqlite(cs.ToString()).Options;
         return new MusicContext(options);
     }
-    public void Initialize() { using var db=Context(); db.Database.EnsureCreated(); }
+    public void Initialize() { using var db=Context(); db.Database.Migrate(); }
     public IStore Open()=>new EfStore(Context());
 }
+
 

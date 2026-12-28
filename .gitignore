@@ -504,3 +504,4 @@ bin/
 obj/
 .vs/
 
+*.db-journal
