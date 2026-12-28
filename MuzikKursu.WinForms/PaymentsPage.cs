@@ -7,7 +7,7 @@ namespace MuzikKursu.WinForms;
 internal sealed class PaymentsPage : PageBase
 {
     private readonly StoreFactory factory;
-    private readonly DataGridView grid = Theme.Grid("ID", "Öğrenci", "Kurs", "Tarih", "Tutar", "Yöntem", "Not", "Durum");
+    private readonly MusicGrid grid = Theme.Grid("ID", "Öğrenci", "Kurs", "Tarih", "Tutar", "Yöntem", "Not", "Durum");
     private readonly CheckBox useDates = new() { Text = "Tarih aralığı", AutoSize = true, Margin = new Padding(5, 10, 8, 0) };
     private readonly DateTimePicker from = new() { Format = DateTimePickerFormat.Short, Width = 125, Value = DateTime.Today.AddMonths(-1) };
     private readonly DateTimePicker to = new() { Format = DateTimePickerFormat.Short, Width = 125 };

@@ -1,3 +1,4 @@
+using TextEdit = DevExpress.XtraEditors.TextEdit;
 using MuzikKursu.Application;
 using MuzikKursu.Domain;
 using MuzikKursu.Infrastructure;
@@ -7,9 +8,9 @@ namespace MuzikKursu.WinForms;
 internal sealed class CoursesPage : PageBase
 {
     private readonly StoreFactory factory;
-    private readonly TextBox search = new() { Width = 155, PlaceholderText = "Kurs ara", Margin = new Padding(5, 5, 8, 5) };
+    private readonly TextEdit search = new() { Width = 155, Margin = new Padding(5, 5, 8, 5) };
     private readonly CheckBox inactive = new() { Text = "Pasifleri göster", AutoSize = true, Margin = new Padding(5, 10, 8, 0) };
-    private readonly DataGridView grid = Theme.Grid("ID", "Kurs", "Eğitmen", "Enstrüman", "Ücret", "Kayıt / kapasite", "Başlangıç", "Bitiş", "Durum");
+    private readonly MusicGrid grid = Theme.Grid("ID", "Kurs", "Eğitmen", "Enstrüman", "Ücret", "Kayıt / kapasite", "Başlangıç", "Bitiş", "Durum");
 
     public CoursesPage(StoreFactory factory) : base("Kursların eğitmen, ücret, kapasite ve tarihlerini yönet.")
     {
@@ -19,6 +20,7 @@ internal sealed class CoursesPage : PageBase
         AddButton("Düzenle", () => EditCourse(Theme.SelectedId(grid)));
         AddButton("Aktif / Pasif", ChangeActive);
         AddButton("Sil", DeleteCourse);
+        search.Properties.NullValuePrompt = "Kurs ara";
         Toolbar.Controls.Add(search);
         Toolbar.Controls.Add(inactive);
         search.TextChanged += (_, _) => Run(Reload);

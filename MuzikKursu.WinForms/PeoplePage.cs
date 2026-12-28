@@ -1,3 +1,4 @@
+using TextEdit = DevExpress.XtraEditors.TextEdit;
 using MuzikKursu.Application;
 using MuzikKursu.Domain;
 using MuzikKursu.Infrastructure;
@@ -8,9 +9,9 @@ internal sealed class PeoplePage : PageBase
 {
     private readonly StoreFactory factory;
     private readonly bool teachers;
-    private readonly TextBox search = new() { Width = 175, PlaceholderText = "Ad veya bilgi ara", Margin = new Padding(5, 5, 8, 5) };
+    private readonly TextEdit search = new() { Width = 175, Margin = new Padding(5, 5, 8, 5) };
     private readonly CheckBox inactive = new() { Text = "Pasifleri göster", AutoSize = true, Margin = new Padding(5, 10, 8, 0) };
-    private readonly DataGridView grid;
+    private readonly MusicGrid grid;
 
     public PeoplePage(StoreFactory factory, bool teachers) : base(
         teachers ? "Eğitmenlerin uzmanlık ve iletişim bilgilerini yönet." : "Öğrencilerin kayıt ve iletişim bilgilerini yönet.")
@@ -26,11 +27,12 @@ internal sealed class PeoplePage : PageBase
         AddButton("Aktif / Pasif", ChangeActive);
         AddButton("Sil", DeletePerson);
         if (!teachers) AddButton("Ekstre", Statement);
+        search.Properties.NullValuePrompt = "Ad veya bilgi ara";
         Toolbar.Controls.Add(search);
         Toolbar.Controls.Add(inactive);
         search.TextChanged += (_, _) => Run(Reload);
         inactive.CheckedChanged += (_, _) => Run(Reload);
-        grid.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) Run(() => EditPerson(Theme.SelectedId(grid))); };
+        grid.View.DoubleClick += (_, _) => { if (grid.IsDataRowAtCursor()) Run(() => EditPerson(Theme.SelectedId(grid))); };
         Reload();
     }
 

@@ -1,3 +1,4 @@
+using TextEdit = DevExpress.XtraEditors.TextEdit;
 using MuzikKursu.Domain;
 
 namespace MuzikKursu.WinForms;
@@ -42,9 +43,9 @@ internal sealed class EditorDialog : Form
         CancelButton = cancel;
     }
 
-    public TextBox TextField(string label, string? value = null)
+    public TextEdit TextField(string label, string? value = null)
     {
-        var input = new TextBox { Text = value ?? "", Dock = DockStyle.Fill, Font = Theme.NormalFont };
+        var input = new TextEdit { Text = value ?? "", Dock = DockStyle.Fill, Font = Theme.NormalFont };
         AddField(label, input);
         return input;
     }

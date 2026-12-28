@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\Infrastructure\MuzikKursu.Infrastructure.csproj" />
@@ -13,6 +13,10 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <RestoreFallbackFolders Condition="Exists('$(ProgramFiles)\DevExpress 26.2\Components\Offline Packages')">$(RestoreFallbackFolders);$(ProgramFiles)\DevExpress 26.2\Components\Offline Packages</RestoreFallbackFolders>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="DevExpress.Win.Grid" Version="26.2.3" />
+  </ItemGroup>
 </Project>

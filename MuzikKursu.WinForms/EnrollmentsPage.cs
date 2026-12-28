@@ -7,7 +7,7 @@ namespace MuzikKursu.WinForms;
 internal sealed class EnrollmentsPage : PageBase
 {
     private readonly StoreFactory factory;
-    private readonly DataGridView grid = Theme.Grid("ID", "Öğrenci", "Kurs", "Tarih", "Durum", "Ücret", "Ödenen", "Kalan");
+    private readonly MusicGrid grid = Theme.Grid("ID", "Öğrenci", "Kurs", "Tarih", "Durum", "Ücret", "Ödenen", "Kalan");
     private readonly ComboBox filter = new() { Width = 155, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(8, 5, 8, 5) };
 
     public EnrollmentsPage(StoreFactory factory) : base("Öğrenciyi kursa kaydet, kayıt durumunu ve kalan borcu izle.")

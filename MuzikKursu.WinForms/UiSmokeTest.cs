@@ -1,3 +1,5 @@
+using TextEdit = DevExpress.XtraEditors.TextEdit;
+using System.Data;
 using MuzikKursu.Infrastructure;
 
 namespace MuzikKursu.WinForms;
@@ -7,6 +9,7 @@ internal static class UiSmokeTest
 {
     public static int Run(string folder)
     {
+        Theme.IsSmokeTest = true;
         Directory.CreateDirectory(folder);
         var log = new List<string>();
         try
@@ -23,7 +26,7 @@ internal static class UiSmokeTest
                 Click(form, "Eğitmenler");
                 FillDialog(form, "Yeni ekle", d =>
                 {
-                    var boxes = All(d).OfType<TextBox>().ToArray();
+                    var boxes = All(d).OfType<TextEdit>().ToArray();
                     boxes[0].Text = "Demo";
                     boxes[1].Text = "Eğitmen";
                     boxes[4].Text = "Gitar";
@@ -34,16 +37,23 @@ internal static class UiSmokeTest
                 Click(form, "Öğrenciler");
                 FillDialog(form, "Yeni ekle", d =>
                 {
-                    var boxes = All(d).OfType<TextBox>().ToArray();
+                    var boxes = All(d).OfType<TextEdit>().ToArray();
                     boxes[0].Text = "Demo";
                     boxes[1].Text = "Öğrenci";
                 });
                 CheckGrid(form, "Demo Öğrenci");
                 log.Add("PASS öğrenci ekleme butonu ve formu");
+                SelectFirst(form);
+                FillDialog(form, "Düzenle", d => All(d).OfType<TextEdit>().First().Text = "Sunum");
+                CheckGrid(form, "Sunum Öğrenci");
+                SelectFirst(form);
+                FillDialog(form, "Düzenle", d => All(d).OfType<TextEdit>().First().Text = "Demo");
+                CheckGrid(form, "Demo Öğrenci");
+                log.Add("PASS GridView gizli ID ile öğrenci düzenleme");
                 Capture(form, folder, "02-students.png");
 
                 Click(form, "Kurslar");
-                FillDialog(form, "Yeni kurs", d => All(d).OfType<TextBox>().First().Text = "Gitar Başlangıç");
+                FillDialog(form, "Yeni kurs", d => All(d).OfType<TextEdit>().First().Text = "Gitar Başlangıç");
                 CheckGrid(form, "Gitar Başlangıç");
                 log.Add("PASS kurs oluşturma");
 
@@ -56,6 +66,13 @@ internal static class UiSmokeTest
                 FillDialog(form, "Yeni ödeme", _ => { });
                 CheckGrid(form, "500,00 TL");
                 log.Add("PASS ödeme formu");
+                SelectFirst(form);
+                FillDialog(form, "Düzenle", d => All(d).OfType<NumericUpDown>().First().Value = 600);
+                CheckGrid(form, "600,00 TL");
+                SelectFirst(form);
+                FillDialog(form, "Düzenle", d => All(d).OfType<NumericUpDown>().First().Value = 500);
+                CheckGrid(form, "500,00 TL");
+                log.Add("PASS GridView seçili ödeme düzeltme");
                 Capture(form, folder, "03-payments.png");
 
                 Click(form, "Kayıtlar");
@@ -87,7 +104,7 @@ internal static class UiSmokeTest
                 form.Close();
                 log.Add("PASS yeni pencere/veritabanı oturumunda kalıcılık");
             }
-            log.Add("9/9 UI smoke kontrolü geçti.");
+            log.Add("11/11 UI smoke kontrolü geçti.");
             File.WriteAllLines(Path.Combine(folder, "result.txt"), log);
             return 0;
         }
@@ -144,12 +161,18 @@ internal static class UiSmokeTest
         if (!found) throw new InvalidOperationException("Düzenleme penceresi açılmadı.");
     }
 
+    private static void SelectFirst(Form form)
+    {
+        var grid = All(form).OfType<MusicGrid>().Single();
+        grid.View.FocusedRowHandle = 0;
+        if (grid.SelectedId() <= 0) throw new InvalidOperationException("GridView kayıt ID seçimi başarısız.");
+    }
+
     private static void CheckGrid(Form form, params string[] expected)
     {
-        var grid = All(form).OfType<DataGridView>().Single();
+        var grid = All(form).OfType<MusicGrid>().Single();
         if (grid.Rows.Count == 0) throw new InvalidOperationException("Tablo boş.");
-        var values = grid.Rows.Cast<DataGridViewRow>().SelectMany(r => r.Cells.Cast<DataGridViewCell>())
-            .Select(c => Convert.ToString(c.Value)).ToList();
+        var values = grid.Rows.Cast<DataRow>().SelectMany(r => r.ItemArray).Select(c => Convert.ToString(c)).ToList();
         foreach (string value in expected)
             if (!values.Contains(value)) throw new InvalidOperationException("Tabloda bulunamadı: " + value);
     }
