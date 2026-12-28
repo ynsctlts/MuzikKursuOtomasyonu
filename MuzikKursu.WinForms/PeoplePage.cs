@@ -12,21 +12,37 @@ internal sealed class PeoplePage : PageBase
     private readonly TextEdit search = new() { Width = 175, Margin = new Padding(5, 5, 8, 5) };
     private readonly CheckBox inactive = new() { Text = "Pasifleri göster", AutoSize = true, Margin = new Padding(5, 10, 8, 0) };
     private readonly MusicGrid grid;
+    private readonly DateTimePicker month = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "MM/yyyy", ShowUpDown = true, Width = 132, Margin = new Padding(5, 5, 8, 5) };
 
     public PeoplePage(StoreFactory factory, bool teachers) : base(
-        teachers ? "Eğitmenlerin uzmanlık ve iletişim bilgilerini yönet." : "Öğrencilerin kayıt ve iletişim bilgilerini yönet.")
+        teachers ? "Eğitmen bilgileri, seçili ayın ders planı ve hak edişleri." : "Öğrencilerin kayıt ve iletişim bilgilerini yönet.")
     {
         this.factory = factory;
         this.teachers = teachers;
         grid = teachers
-            ? Theme.Grid("ID", "Ad soyad", "Uzmanlık", "Telefon", "E-posta", "Durum")
+            ? Theme.Grid("ID", "Ad soyad", "Uzmanlık", "Planlanan", "Yapılan", "Ders ücreti", "Planlanan tutar", "Hak ediş", "Durum", "Telefon", "E-posta")
             : Theme.Grid("ID", "Ad soyad", "Telefon", "E-posta", "Durum");
         Body.Controls.Add(grid);
         AddButton("Yeni ekle", () => EditPerson(null), true);
         AddButton("Düzenle", () => EditPerson(Theme.SelectedId(grid)));
         AddButton("Aktif / Pasif", ChangeActive);
         AddButton("Sil", DeletePerson);
-        if (!teachers) AddButton("Ekstre", Statement);
+        if (teachers)
+        {
+            AddButton("Aylık ders", EditMonth);
+            Toolbar.Controls.Add(month);
+            month.ValueChanged += (_, _) => Run(Reload);
+            grid.View.OptionsView.ColumnAutoWidth = false;
+            grid.View.Columns["Planlanan"].Width = 112;
+            grid.View.Columns["Yapılan"].Width = 80;
+            grid.View.Columns["Ad soyad"].Width = 155;
+            grid.View.Columns["Ders ücreti"].Width = 110;
+            grid.View.Columns["Planlanan tutar"].Width = 155;
+            grid.View.Columns["Hak ediş"].Width = 110;
+            grid.View.Columns["Uzmanlık"].Width = 100;
+            grid.View.Columns["Telefon"].Width = 115;
+        }
+        else AddButton("Ekstre", Statement);
         search.Properties.NullValuePrompt = "Ad veya bilgi ara";
         Toolbar.Controls.Add(search);
         Toolbar.Controls.Add(inactive);
@@ -42,8 +58,17 @@ internal sealed class PeoplePage : PageBase
         grid.Rows.Clear();
         if (teachers)
         {
+            var plans = backend.InstructorMonths.List(DateOnly.FromDateTime(month.Value));
             foreach (var person in backend.Instructors.List(search.Text, inactive.Checked))
-                grid.Rows.Add(person.Id, person.FullName, person.Specialty, person.Phone ?? "", person.Email ?? "", Theme.Active(person.IsActive));
+            {
+                var plan = plans.SingleOrDefault(x => x.InstructorId == person.Id);
+                grid.Rows.Add(person.Id, person.FullName, person.Specialty,
+                    plan?.PlannedLessons.ToString() ?? "-", plan?.CompletedLessons.ToString() ?? "-",
+                    plan == null ? "-" : Theme.Money(plan.RateCents),
+                    plan == null ? "-" : Theme.Money(plan.ExpectedCents),
+                    plan == null ? "-" : Theme.Money(plan.DueCents),
+                    Theme.Active(person.IsActive), person.Phone ?? "", person.Email ?? "");
+            }
         }
         else
         {
@@ -83,6 +108,21 @@ internal sealed class PeoplePage : PageBase
                 else backend.Students.Add(input);
             }
         })) Reload();
+    }
+
+    private void EditMonth()
+    {
+        int id = Theme.SelectedId(grid);
+        var selectedMonth = DateOnly.FromDateTime(month.Value);
+        using var backend = new BackendSession(factory);
+        var plan = backend.InstructorMonths.Find(id, selectedMonth);
+        using var dialog = new EditorDialog("Aylık ders planı | " + selectedMonth.ToString("MM/yyyy"));
+        var planned = dialog.NumberField("Planlanan ders", plan?.PlannedLessons ?? 0, 0, 1000);
+        var completed = dialog.NumberField("Yapılan ders", plan?.CompletedLessons ?? 0, 0, 1000);
+        var rate = dialog.NumberField("Ders başı ücret (TL)", MoneyFormat.ToLira(plan?.RateCents ?? 0), 0, 100000000, 2);
+        if (dialog.Edit(FindForm(), () => backend.InstructorMonths.Save(
+            id, selectedMonth, (int)planned.Value, (int)completed.Value, MoneyFormat.ToCents(rate.Value))))
+            Reload();
     }
 
     private void ChangeActive()

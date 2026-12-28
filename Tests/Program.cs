@@ -52,12 +52,12 @@ int student=0,other=0,instructor=0,course=0,enrollment=0,payment=0;
 var today=new DateOnly(2026,12,28);
 try
 {
-    Test("SQLite şema oluşturma ve 5 tablo",()=>{
+    Test("SQLite şema oluşturma ve 6 tablo",()=>{
         f.Initialize();
         using var db=new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path}");
         db.Open();using var cmd=db.CreateCommand();
-        cmd.CommandText="SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('Students','Instructors','Courses','Enrollments','Payments')";
-        Check(Convert.ToInt32(cmd.ExecuteScalar())==5,"Beş tablo oluşmadı.");
+        cmd.CommandText="SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('Students','Instructors','Courses','Enrollments','Payments','InstructorMonths')";
+        Check(Convert.ToInt32(cmd.ExecuteScalar())==6,"Altı tablo oluşmadı.");
     });
     using(var s=f.Open())
     {
@@ -193,6 +193,30 @@ try
             Check(teachers.Delete(t.Id)==DeleteOutcome.Deleted,"Eğitmen silme");
         });
     }
+    Test("Aylık eğitmen planı ve hak ediş hesabı",()=>{
+        using var session = new BackendSession(f);
+        session.InstructorMonths.Save(instructor, today, 20, 12, 30000);
+        var plan = session.InstructorMonths.Find(instructor, today)!;
+        Check(plan.PlannedLessons == 20 && plan.ExpectedCents == 600000 &&
+            plan.DueCents == 360000, "Aylık ücret hesabı");
+        session.InstructorMonths.Save(instructor, today.AddDays(-10), 20, 15, 30000);
+        Check(session.InstructorMonths.List(today).Count == 1 &&
+            session.InstructorMonths.Find(instructor, today)!.DueCents == 450000, "Aynı ay güncelleme");
+        session.InstructorMonths.Save(instructor, today.AddMonths(1), 10, 0, 35000);
+        Check(session.InstructorMonths.Find(instructor, today)!.RateCents == 30000 &&
+            session.InstructorMonths.Find(instructor, today.AddMonths(1))!.ExpectedCents == 350000, "Aylar birbirinden bağımsız");
+        Reject(()=>session.InstructorMonths.Save(instructor, today, 10, 11, 30000));
+        Reject(()=>session.InstructorMonths.Save(instructor, today, 10, 1, -100));
+        Reject(()=>session.InstructorMonths.Save(999999, today, 10, 1, 30000));
+    });
+    Test("Aylık ders geçmişi kalıcıdır ve eğitmen silinmez",()=>{
+        using var session = new BackendSession(f);
+        Check(session.InstructorMonths.Find(instructor, today)!.DueCents == 450000, "Kalıcılık");
+        var teacher = session.Instructors.Add(new("Aylık","Geçmiş","Piyano"));
+        session.InstructorMonths.Save(teacher.Id, today, 5, 5, 10000);
+        Check(session.Instructors.Delete(teacher.Id) == DeleteOutcome.Archived, "Ders geçmişi korunmalı");
+        Check(session.InstructorMonths.Find(teacher.Id, today)!.DueCents == 50000, "Geçmiş silindi");
+    });
     Test("ML.NET yerel eğitimi ve gerçek tahmin",()=>{
         IRecommendationService ml=new MlCourseRecommendationService();
         var m=(MlCourseRecommendationService)ml;

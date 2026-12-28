@@ -131,6 +131,40 @@ namespace MuzikKursu.Infrastructure.Migrations
                     b.ToTable("Instructors", (string)null);
                 });
 
+            modelBuilder.Entity("MuzikKursu.Domain.InstructorMonth", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CompletedLessons")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("InstructorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PlannedLessons")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("RateCents")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstructorId", "Month")
+                        .IsUnique();
+
+                    b.ToTable("InstructorMonths", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_InstructorMonth_Count", "PlannedLessons >= 0 AND PlannedLessons <= 1000 AND CompletedLessons >= 0 AND CompletedLessons <= PlannedLessons");
+
+                            t.HasCheckConstraint("CK_InstructorMonth_Rate", "RateCents >= 0");
+                        });
+                });
+
             modelBuilder.Entity("MuzikKursu.Domain.Payment", b =>
                 {
                     b.Property<int>("Id")
@@ -217,6 +251,15 @@ namespace MuzikKursu.Infrastructure.Migrations
                     b.HasOne("MuzikKursu.Domain.Student", null)
                         .WithMany()
                         .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MuzikKursu.Domain.InstructorMonth", b =>
+                {
+                    b.HasOne("MuzikKursu.Domain.Instructor", null)
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -42,7 +42,8 @@ public sealed class InstructorService : ServiceBase
     public DeleteOutcome Delete(int id)
     {
         var instructor = Find(id);
-        if (CourseTable.Query().Any(course => course.InstructorId == id))
+        if (CourseTable.Query().Any(course => course.InstructorId == id) ||
+            Store.Set<InstructorMonth>().Query().Any(month => month.InstructorId == id))
         {
             SetActive(id, false);
             return DeleteOutcome.Archived;

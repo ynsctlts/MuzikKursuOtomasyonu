@@ -29,12 +29,17 @@ Testler gerçek SQLite veritabanını geçici klasörde oluşturur; kişisel ö�
 ~~~mermaid
 erDiagram
     INSTRUCTORS ||--o{ COURSES : teaches
+    INSTRUCTORS ||--o{ INSTRUCTORMONTHS : plans
     STUDENTS ||--o{ ENROLLMENTS : joins
     COURSES ||--o{ ENROLLMENTS : has
     ENROLLMENTS ||--o{ PAYMENTS : receives
 ~~~
 
 Detay, OOP/iş kuralları ve UI bağlantısı: [Backend dokümantasyonu](docs/BACKEND.md). Test kanıtı: [test sonuçları](docs/TEST_SONUCLARI.md).
+
+## Aylık eğitmen ders ve ücret takibi
+
+Eğitmenler ekranında ayı seçip eğitmeni işaretleyin, Aylık ders düğmesiyle planlanan ders, yapılan ders ve ders başı ücreti girin. Planlanan tutar = planlanan ders × ücret; hak ediş = yapılan ders × ücret. Ders sayıları elle girilir, öğrenci sayısından türetilmez. Her ay ayrı kaydedilir; hak ediş ödeme kaydı değildir. Öğrenci tahsilatları değişmez. [Kod ve test notu](docs/EGITMEN_DERS.md).
 
 ## Veritabanı
 

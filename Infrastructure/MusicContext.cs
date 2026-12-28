@@ -11,6 +11,7 @@ public sealed class MusicContext : DbContext
     public DbSet<Course> Courses=>Set<Course>();
     public DbSet<Enrollment> Enrollments=>Set<Enrollment>();
     public DbSet<Payment> Payments=>Set<Payment>();
+    public DbSet<InstructorMonth> InstructorMonths=>Set<InstructorMonth>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -25,6 +26,14 @@ public sealed class MusicContext : DbContext
             t.HasCheckConstraint("CK_Enrollment_Fee","AgreedFeeCents >= 0"));
         b.Entity<Payment>().HasBaseType((Type?)null).ToTable("Payments",t=>
             t.HasCheckConstraint("CK_Payment_Amount","AmountCents > 0"));
+        b.Entity<InstructorMonth>().HasBaseType((Type?)null).ToTable("InstructorMonths", t => {
+            t.HasCheckConstraint("CK_InstructorMonth_Count", "PlannedLessons >= 0 AND PlannedLessons <= 1000 AND CompletedLessons >= 0 AND CompletedLessons <= PlannedLessons");
+            t.HasCheckConstraint("CK_InstructorMonth_Rate", "RateCents >= 0");
+        });
+        b.Entity<InstructorMonth>().Ignore(x => x.ExpectedCents);
+        b.Entity<InstructorMonth>().Ignore(x => x.DueCents);
+        b.Entity<InstructorMonth>().HasOne<Instructor>().WithMany().HasForeignKey(x => x.InstructorId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<InstructorMonth>().HasIndex(x => new { x.InstructorId, x.Month }).IsUnique();
         b.Entity<Student>().Ignore(x=>x.FullName);
         b.Entity<Instructor>().Ignore(x=>x.FullName);
         b.Entity<Student>().Property(x=>x.FirstName).IsRequired().HasMaxLength(80);

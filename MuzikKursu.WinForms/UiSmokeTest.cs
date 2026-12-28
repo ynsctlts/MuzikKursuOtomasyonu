@@ -33,6 +33,24 @@ internal static class UiSmokeTest
                 });
                 CheckGrid(form, "Demo Eğitmen");
                 log.Add("PASS eğitmen ekleme butonu ve formu");
+                SelectFirst(form);
+                FillDialog(form, "Aylık ders", d =>
+                {
+                    var numbers = All(d).OfType<NumericUpDown>().ToArray();
+                    numbers[0].Value = 20;
+                    numbers[1].Value = 12;
+                    numbers[2].Value = 300;
+                });
+                CheckGrid(form, "20", "12", "300,00 TL", "6.000,00 TL", "3.600,00 TL");
+                log.Add("PASS aylık ders planı ve hak ediş");
+                Capture(form, folder, "07-instructor-month.png");
+                var monthPicker = All(form).OfType<DateTimePicker>().Single();
+                var selectedMonth = monthPicker.Value;
+                monthPicker.Value = selectedMonth.AddMonths(1);
+                CheckGrid(form, "-");
+                monthPicker.Value = selectedMonth;
+                CheckGrid(form, "3.600,00 TL");
+                log.Add("PASS ay filtresi ve geçmişi");
 
                 Click(form, "Öğrenciler");
                 FillDialog(form, "Yeni ekle", d =>
@@ -101,10 +119,12 @@ internal static class UiSmokeTest
                 form.Show();
                 Click(form, "Kayıtlar");
                 CheckGrid(form, "1.000,00 TL");
+                Click(form, "Eğitmenler");
+                CheckGrid(form, "3.600,00 TL");
                 form.Close();
                 log.Add("PASS yeni pencere/veritabanı oturumunda kalıcılık");
             }
-            log.Add("11/11 UI smoke kontrolü geçti.");
+            log.Add("13/13 UI smoke kontrolü geçti.");
             File.WriteAllLines(Path.Combine(folder, "result.txt"), log);
             return 0;
         }
@@ -164,7 +184,12 @@ internal static class UiSmokeTest
     private static void SelectFirst(Form form)
     {
         var grid = All(form).OfType<MusicGrid>().Single();
+        grid.ForceInitialize();
+        grid.View.RefreshData();
+        grid.Focus();
+        grid.View.MoveFirst();
         grid.View.FocusedRowHandle = 0;
+        System.Windows.Forms.Application.DoEvents();
         if (grid.SelectedId() <= 0) throw new InvalidOperationException("GridView kayıt ID seçimi başarısız.");
     }
 
