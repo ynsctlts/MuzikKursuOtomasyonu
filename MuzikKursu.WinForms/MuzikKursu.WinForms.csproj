@@ -1,5 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\Infrastructure\MuzikKursu.Infrastructure.csproj" />
+    <ProjectReference Include="..\Application\MuzikKursu.Application.csproj" />
+    <ProjectReference Include="..\Domain\MuzikKursu.Domain.csproj" />
+    <ProjectReference Include="..\AI\MuzikKursu.AI.csproj" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
