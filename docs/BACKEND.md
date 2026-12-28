@@ -1,5 +1,13 @@
 # Backend tasarımı ve arayüz bağlantısı
 
+## Kodları nereden okumalıyım?
+
+Her işlem artık kendi dosyasında (Application/StudentService.cs, InstructorService.cs,
+CourseService.cs, EnrollmentService.cs, PaymentService.cs, DashboardService.cs ve
+ReportQueryService.cs). ServiceBase.cs ortak tablo erişimini ve Türkçe aramayı içerir.
+Örneğin StudentTable, generic repository'yi öğrenci tablosuna bağlar. Metotlar açık
+değişken isimleri ve sıralı kontrol adımlarıyla yazılmıştır. UI sözleşmeleri ve SQLite şeması
+değişmemiştir. AI modeli değiştirilmemiştir.
 ## Veritabanı sözlüğü
 
 | Tablo | Ana alanlar | İlişkiler |
