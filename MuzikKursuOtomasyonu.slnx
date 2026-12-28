@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/AI/">
+    <Project Path="AI/MuzikKursu.AI.csproj" />
+  </Folder>
+  <Folder Name="/Application/">
+    <Project Path="Application/MuzikKursu.Application.csproj" />
+  </Folder>
+  <Folder Name="/Domain/">
+    <Project Path="Domain/MuzikKursu.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Infrastructure/MuzikKursu.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/MuzikKursu.Tests.csproj" />
+  </Folder>
+</Solution>
