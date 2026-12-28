@@ -45,6 +45,8 @@ internal static class Theme
             grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = header, Name = header, SortMode = DataGridViewColumnSortMode.NotSortable });
         // ID arka planda işlemleri seçmek için kullanılır.
         if (grid.Columns.Contains("ID")) grid.Columns["ID"]!.Visible = false;
+        foreach (string name in new[] { "Öğrenci", "Kurs", "Ad soyad", "E-posta", "Eğitmen" })
+            if (grid.Columns.Contains(name)) grid.Columns[name]!.FillWeight = 155;
         return grid;
     }
 

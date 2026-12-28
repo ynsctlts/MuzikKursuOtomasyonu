@@ -1,0 +1,164 @@
+using MuzikKursu.Infrastructure;
+
+namespace MuzikKursu.WinForms;
+
+// Bu test normal programdan bağımsız, yalnız geçici ve kurgusal veritabanında çalışır.
+internal static class UiSmokeTest
+{
+    public static int Run(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        var log = new List<string>();
+        try
+        {
+            var factory = new StoreFactory(Path.Combine(folder, "smoke.db"));
+            if (File.Exists(factory.DatabasePath)) throw new InvalidOperationException("Test veritabanı zaten var.");
+            factory.Initialize();
+            using (var form = new Form1(factory))
+            {
+                form.Show();
+                System.Windows.Forms.Application.DoEvents();
+                Capture(form, folder, "01-dashboard-empty.png");
+
+                Click(form, "Eğitmenler");
+                FillDialog(form, "Yeni ekle", d =>
+                {
+                    var boxes = All(d).OfType<TextBox>().ToArray();
+                    boxes[0].Text = "Demo";
+                    boxes[1].Text = "Eğitmen";
+                    boxes[4].Text = "Gitar";
+                });
+                CheckGrid(form, "Demo Eğitmen");
+                log.Add("PASS eğitmen ekleme butonu ve formu");
+
+                Click(form, "Öğrenciler");
+                FillDialog(form, "Yeni ekle", d =>
+                {
+                    var boxes = All(d).OfType<TextBox>().ToArray();
+                    boxes[0].Text = "Demo";
+                    boxes[1].Text = "Öğrenci";
+                });
+                CheckGrid(form, "Demo Öğrenci");
+                log.Add("PASS öğrenci ekleme butonu ve formu");
+                Capture(form, folder, "02-students.png");
+
+                Click(form, "Kurslar");
+                FillDialog(form, "Yeni kurs", d => All(d).OfType<TextBox>().First().Text = "Gitar Başlangıç");
+                CheckGrid(form, "Gitar Başlangıç");
+                log.Add("PASS kurs oluşturma");
+
+                Click(form, "Kayıtlar");
+                FillDialog(form, "Yeni kayıt", _ => { });
+                CheckGrid(form, "Demo Öğrenci", "Gitar Başlangıç");
+                log.Add("PASS kurs kaydı");
+
+                Click(form, "Ödemeler");
+                FillDialog(form, "Yeni ödeme", _ => { });
+                CheckGrid(form, "500,00 TL");
+                log.Add("PASS ödeme formu");
+                Capture(form, folder, "03-payments.png");
+
+                Click(form, "Kayıtlar");
+                CheckGrid(form, "1.000,00 TL");
+                log.Add("PASS 1.000 TL bakiye arayüzde");
+                Capture(form, folder, "04-enrollments.png");
+
+                Click(form, "Yapay Zekâ");
+                Click(form, "Enstrüman öner");
+                if (!All(form).OfType<Label>().Any(l => l.Text.Contains("ÖNERİ: Gitar")))
+                    throw new InvalidOperationException("Model sonucu ekranda bulunamadı.");
+                log.Add("PASS gerçek ML.NET tahmini");
+                Capture(form, folder, "05-ai.png");
+
+                Click(form, "Genel Bakış");
+                if (!All(form).OfType<Label>().Any(l => l.Text == "1.000,00 TL"))
+                    throw new InvalidOperationException("Dashboard bakiye hatası.");
+                log.Add("PASS dashboard güncel bakiye");
+                Capture(form, folder, "06-dashboard.png");
+                form.Close();
+            }
+
+            // Uygulama penceresini yeni oturumla yeniden aç ve verileri oku.
+            using (var form = new Form1(factory))
+            {
+                form.Show();
+                Click(form, "Kayıtlar");
+                CheckGrid(form, "1.000,00 TL");
+                form.Close();
+                log.Add("PASS yeni pencere/veritabanı oturumunda kalıcılık");
+            }
+            log.Add("9/9 UI smoke kontrolü geçti.");
+            File.WriteAllLines(Path.Combine(folder, "result.txt"), log);
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            log.Add("FAIL: " + ex);
+            File.WriteAllLines(Path.Combine(folder, "result.txt"), log);
+            return 1;
+        }
+    }
+
+    private static IEnumerable<Control> All(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            yield return child;
+            foreach (var descendant in All(child)) yield return descendant;
+        }
+    }
+
+    private static void Click(Form root, string title)
+    {
+        var button = All(root).OfType<Button>().Single(b => b.Text == title);
+        button.PerformClick();
+        System.Windows.Forms.Application.DoEvents();
+    }
+
+    private static void FillDialog(Form root, string buttonTitle, Action<EditorDialog> fill)
+    {
+        Exception? error = null;
+        bool found = false;
+        using var timer = new System.Windows.Forms.Timer { Interval = 150 };
+        timer.Tick += (_, _) =>
+        {
+            var dialog = System.Windows.Forms.Application.OpenForms.OfType<EditorDialog>().FirstOrDefault();
+            if (dialog == null) return;
+            timer.Stop();
+            try
+            {
+                found = true;
+                fill(dialog);
+                All(dialog).OfType<Button>().Single(b => b.Text == "Kaydet").PerformClick();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+                dialog.Close();
+            }
+        };
+        timer.Start();
+        Click(root, buttonTitle);
+        timer.Stop();
+        if (error != null) throw error;
+        if (!found) throw new InvalidOperationException("Düzenleme penceresi açılmadı.");
+    }
+
+    private static void CheckGrid(Form form, params string[] expected)
+    {
+        var grid = All(form).OfType<DataGridView>().Single();
+        if (grid.Rows.Count == 0) throw new InvalidOperationException("Tablo boş.");
+        var values = grid.Rows.Cast<DataGridViewRow>().SelectMany(r => r.Cells.Cast<DataGridViewCell>())
+            .Select(c => Convert.ToString(c.Value)).ToList();
+        foreach (string value in expected)
+            if (!values.Contains(value)) throw new InvalidOperationException("Tabloda bulunamadı: " + value);
+    }
+
+    private static void Capture(Form form, string folder, string name)
+    {
+        System.Windows.Forms.Application.DoEvents();
+        using var bitmap = new Bitmap(form.Width, form.Height);
+        form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+        bitmap.Save(Path.Combine(folder, name), System.Drawing.Imaging.ImageFormat.Png);
+    }
+}

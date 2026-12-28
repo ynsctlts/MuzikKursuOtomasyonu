@@ -36,8 +36,8 @@ public partial class Form1 : Form
         };
         layout.Controls.Add(menu, 0, 0);
 
-        var logo = new Label { Text = "MÜZİK KURSU", ForeColor = Color.White, Font = new Font("Segoe UI", 16, FontStyle.Bold),
-            AutoSize = false, Size = new Size(177, 37), TextAlign = ContentAlignment.MiddleLeft };
+        var logo = new Label { Text = "Müzik Kursu", ForeColor = Color.White, Font = new Font("Segoe UI", 12, FontStyle.Bold),
+            AutoSize = false, Size = new Size(177, 42), TextAlign = ContentAlignment.MiddleLeft };
         menu.Controls.Add(logo);
         menu.Controls.Add(new Label { Text = "Yönetim sistemi", ForeColor = Color.FromArgb(183, 196, 216),
             AutoSize = false, Size = new Size(177, 37) });
@@ -58,25 +58,19 @@ public partial class Form1 : Form
         main.Controls.Add(content, 0, 1);
 
         AddMenu(menu, "Genel Bakış", () => new DashboardPage(factory));
-        AddMenu(menu, "Öğrenciler", () => Placeholder("Öğrenciler"));
-        AddMenu(menu, "Eğitmenler", () => Placeholder("Eğitmenler"));
-        AddMenu(menu, "Kurslar", () => Placeholder("Kurslar"));
-        AddMenu(menu, "Kayıtlar", () => Placeholder("Kayıtlar"));
-        AddMenu(menu, "Ödemeler", () => Placeholder("Ödemeler"));
-        AddMenu(menu, "Yapay Zekâ", () => Placeholder("Yapay Zekâ"));
+        AddMenu(menu, "Öğrenciler", () => new PeoplePage(factory, false));
+        AddMenu(menu, "Eğitmenler", () => new PeoplePage(factory, true));
+        AddMenu(menu, "Kurslar", () => new CoursesPage(factory));
+        AddMenu(menu, "Kayıtlar", () => new EnrollmentsPage(factory));
+        AddMenu(menu, "Ödemeler", () => new PaymentsPage(factory));
+        AddMenu(menu, "Yapay Zekâ", () => new RecommendationPage(factory));
         ShowPage(menuButtons[0], "Genel Bakış", () => new DashboardPage(factory));
-    }
-
-    private static UserControl Placeholder(string title)
-    {
-        var page = new UserControl { BackColor = Color.White };
-        page.Controls.Add(new Label { Text = title + " ekranı hazırlanıyor.", AutoSize = true, Location = new Point(20, 20) });
-        return page;
     }
 
     private void AddMenu(FlowLayoutPanel menu, string title, Func<UserControl> createPage)
     {
         var button = Theme.Button(title, Theme.Navy);
+        button.AutoSize = false;
         button.Width = 174;
         button.Height = 46;
         button.TextAlign = ContentAlignment.MiddleLeft;
