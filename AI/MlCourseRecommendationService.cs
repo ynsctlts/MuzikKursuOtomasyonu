@@ -9,7 +9,7 @@ namespace MuzikKursu.AI;
 /// gerçek öğrenci başarısını veya psikolojik özellikleri ölçtüğü iddia edilmez.</summary>
 public sealed class MlCourseRecommendationService : IRecommendationService
 {
-    public static IReadOnlyList<string> Goals {get;}=Array.AsReadOnly(new[]{"SarkiEsigi","Klasik","Orkestra","Ritim","Vokal","Hobi"});
+    public static IReadOnlyList<string> Goals {get;}=Array.AsReadOnly(new[]{"SarkiEsligi","Klasik","Orkestra","Ritim","Vokal","Hobi"});
     public static IReadOnlyList<string> Styles {get;}=Array.AsReadOnly(new[]{"Pop","Rock","Klasik","Caz","Ritim"});
     private readonly MLContext ml=new(seed:42);
     private readonly ITransformer model;
@@ -62,14 +62,14 @@ public sealed class MlCourseRecommendationService : IRecommendationService
     private static Row R(string goal,string style,float exp,float hours,Instrument label)=>new(){Goal=goal,Style=style,ExperienceYears=exp,HoursPerWeek=hours,Label=label.ToString()};
     // İnsan tarafından okunabilir, dengeli ve kurmaca etiketli örnekler.
     private static Row[] Training()=>[
-        R("SarkiEsigi","Rock",0,2,Instrument.Guitar),R("SarkiEsigi","Pop",1,3,Instrument.Guitar),
-        R("Hobi","Rock",0,4,Instrument.Guitar),R("SarkiEsigi","Caz",3,5,Instrument.Guitar),
-        R("SarkiEsigi","Rock",2,6,Instrument.Guitar),R("Hobi","Pop",0,2,Instrument.Guitar),
-        R("SarkiEsigi","Pop",0,4,Instrument.Guitar),R("Hobi","Rock",4,5,Instrument.Guitar),
+        R("SarkiEsligi","Rock",0,2,Instrument.Guitar),R("SarkiEsligi","Pop",1,3,Instrument.Guitar),
+        R("Hobi","Rock",0,4,Instrument.Guitar),R("SarkiEsligi","Caz",3,5,Instrument.Guitar),
+        R("SarkiEsligi","Rock",2,6,Instrument.Guitar),R("Hobi","Pop",0,2,Instrument.Guitar),
+        R("SarkiEsligi","Pop",0,4,Instrument.Guitar),R("Hobi","Rock",4,5,Instrument.Guitar),
         R("Klasik","Klasik",0,3,Instrument.Piano),R("Klasik","Klasik",2,5,Instrument.Piano),
         R("Hobi","Caz",0,3,Instrument.Piano),R("Klasik","Caz",3,5,Instrument.Piano),
         R("Klasik","Pop",1,4,Instrument.Piano),R("Hobi","Klasik",0,2,Instrument.Piano),
-        R("Klasik","Klasik",4,7,Instrument.Piano),R("SarkiEsigi","Caz",1,5,Instrument.Piano),
+        R("Klasik","Klasik",4,7,Instrument.Piano),R("SarkiEsligi","Caz",1,5,Instrument.Piano),
         R("Orkestra","Klasik",0,4,Instrument.Violin),R("Orkestra","Klasik",1,6,Instrument.Violin),
         R("Orkestra","Pop",3,7,Instrument.Violin),R("Orkestra","Klasik",4,8,Instrument.Violin),
         R("Orkestra","Caz",2,5,Instrument.Violin),R("Orkestra","Klasik",2,4,Instrument.Violin),
@@ -85,11 +85,12 @@ public sealed class MlCourseRecommendationService : IRecommendationService
     ];
     // Eğitimde kullanılmayan ayrı sentetik senaryolar; klinik/gerçek dünya doğrulaması değildir.
     private static Row[] Evaluation()=>[
-        R("SarkiEsigi","Rock",1,4,Instrument.Guitar),R("SarkiEsigi","Pop",2,3,Instrument.Guitar),
+        R("SarkiEsligi","Rock",1,4,Instrument.Guitar),R("SarkiEsligi","Pop",2,3,Instrument.Guitar),
         R("Klasik","Klasik",1,4,Instrument.Piano),R("Klasik","Caz",2,4,Instrument.Piano),
         R("Orkestra","Klasik",1,5,Instrument.Violin),R("Orkestra","Pop",2,6,Instrument.Violin),
         R("Ritim","Ritim",2,4,Instrument.Drums),R("Ritim","Rock",1,5,Instrument.Drums),
         R("Vokal","Pop",2,4,Instrument.Voice),R("Vokal","Caz",1,4,Instrument.Voice)
     ];
 }
+
 
