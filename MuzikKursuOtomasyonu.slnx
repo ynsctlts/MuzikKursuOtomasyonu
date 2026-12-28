@@ -14,4 +14,5 @@
   <Folder Name="/Tests/">
     <Project Path="Tests/MuzikKursu.Tests.csproj" />
   </Folder>
+  <Project Path="MuzikKursu.WinForms/MuzikKursu.WinForms.csproj" Id="a447ec5d-8df8-4b02-a91e-31c26eb8a368" />
 </Solution>
