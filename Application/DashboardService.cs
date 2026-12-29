@@ -5,6 +5,7 @@ public sealed class DashboardService : ServiceBase
 {
     public DashboardService(IStore store) : base(store) { }
 
+    // SUNUM NOTU: Aktif öğrenci, kurs, kayıt ve ödeme/borç sayılarını servis içinde hesaplayıp özet nesnesi olarak dönüyorum.
     public DashboardSummary GetSummary()
     {
         int studentCount = StudentTable.Query().Count(student => student.IsActive);

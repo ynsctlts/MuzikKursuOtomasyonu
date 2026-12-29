@@ -43,6 +43,7 @@ internal sealed class EditorDialog : Form
         CancelButton = cancel;
     }
 
+    // SUNUM NOTU: Metin alanlarını DevExpress TextEdit ile oluşturuyorum. Ad, soyad ve diğer girdiler .Text özelliğinden okunur.
     public TextEdit TextField(string label, string? value = null)
     {
         var input = new TextEdit { Text = value ?? "", Dock = DockStyle.Fill, Font = Theme.NormalFont };
@@ -50,6 +51,7 @@ internal sealed class EditorDialog : Form
         return input;
     }
 
+    // SUNUM NOTU: Seçenek listesini standart ComboBox ile kuruyorum; görünen ad ve gerçek veritabanı ID'si ayrıdır.
     public ComboBox ChoiceField(string label, IEnumerable<Choice> options, int? selectedValue = null)
     {
         var input = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill,
@@ -59,6 +61,7 @@ internal sealed class EditorDialog : Form
         return input;
     }
 
+    // SUNUM NOTU: Sayısal girişte minimum/maksimum değer ve ondalık basamaklarını sınırlandırıyorum.
     public NumericUpDown NumberField(string label, decimal value, decimal min, decimal max, int decimals = 0)
     {
         var input = new NumericUpDown { Dock = DockStyle.Fill, Minimum = min, Maximum = max, DecimalPlaces = decimals,
@@ -86,6 +89,7 @@ internal sealed class EditorDialog : Form
     }
 
     // Hata olursa pencere kapanmaz; kullanıcı girdisini düzeltebilir.
+    // SUNUM NOTU: Kaydet'e basılınca verilen commit işlevi çalışır; hata çıkarsa pencere açık kalıp düzeltme yapılabilir.
     public bool Edit(IWin32Window? owner, Action commit)
     {
         save.Click += (_, _) =>

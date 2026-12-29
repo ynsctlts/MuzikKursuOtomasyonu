@@ -24,6 +24,7 @@ public partial class Form1 : Form
         Font = Theme.NormalFont;
         BackColor = Theme.Background;
 
+        // SUNUM NOTU: İki sütunlu bir düzen kullanıyorum: solda sabit menü, sağda esnek içerik alanı.
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 204));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -57,6 +58,7 @@ public partial class Form1 : Form
         content.BackColor = Theme.Background;
         main.Controls.Add(content, 0, 1);
 
+        // SUNUM NOTU: Her menüye bir UserControl oluşturma işlevi bağlıyorum. Öğrenci/eğitmen aynı PeoplePage sınıfını kullanır.
         AddMenu(menu, "Genel Bakış", () => new DashboardPage(factory));
         AddMenu(menu, "Öğrenciler", () => new PeoplePage(factory, false));
         AddMenu(menu, "Eğitmenler", () => new PeoplePage(factory, true));
@@ -76,6 +78,7 @@ public partial class Form1 : Form
         button.TextAlign = ContentAlignment.MiddleLeft;
         button.Padding = new Padding(12, 0, 0, 0);
         button.Margin = new Padding(0, 3, 0, 3);
+        // SUNUM NOTU: Click olayı ile butona basıldığında ilgili ekranı açıyorum.
         button.Click += (_, _) => ShowPage(button, title, createPage);
         menuButtons.Add(button);
         menu.Controls.Add(button);
@@ -87,6 +90,7 @@ public partial class Form1 : Form
         {
             var page = createPage();
             // Eski ekranı kapat; yeni ekran açıldığında verileri tekrar oku.
+            // SUNUM NOTU: Önce eski ekranı kaldırıyorum, sonra yeni sayfayı panelde gösteriyorum; seçili menüyü bordo yapıyorum.
             while (content.Controls.Count > 0) content.Controls[0].Dispose();
             page.Dock = DockStyle.Fill;
             content.Controls.Add(page);

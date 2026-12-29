@@ -17,6 +17,7 @@ public sealed class EnrollmentService : ServiceBase
 
     public Enrollment Find(int id) => GetEnrollment(id);
 
+    // SUNUM NOTU: Kurs kaydından önce öğrenci/eğitmen/kurs aktif mi, tarih geçerli mi, çift kayıt veya dolu kapasite var mı kontrol ediyorum.
     private Course ValidateActive(int studentId, int courseId, DateOnly date, int? exceptId = null)
     {
         var student = GetStudent(studentId);
@@ -41,6 +42,7 @@ public sealed class EnrollmentService : ServiceBase
         return course;
     }
 
+    // SUNUM NOTU: Kontroller ve kayıt aynı transaction içinde yürütülür; o günkü kurs ücreti AgreedFeeCents olarak kopyalanır.
     public Enrollment Enroll(int studentId, int courseId, DateOnly date)
     {
         // Kontrol ve ekleme aynı işlem içinde yapılır.
@@ -74,6 +76,7 @@ public sealed class EnrollmentService : ServiceBase
         });
     }
 
+    // SUNUM NOTU: İptal veya aktifleştirme sırasında ödeme ve aktif kayıt kuralları yeniden kontrol ediliyor.
     public void ChangeStatus(int id, EnrollmentStatus status)
     {
         Store.InTransaction(() =>

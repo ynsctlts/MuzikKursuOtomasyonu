@@ -1,6 +1,7 @@
 using MuzikKursu.Domain;
 namespace MuzikKursu.Application;
 
+// SUNUM NOTU: Generic repository arayüzü her varlık için ortak sorgulama, bulma, ekleme ve silme sözleşmesini sağlar.
 public interface IRepository<T> where T:Entity
 {
     IQueryable<T> Query();
@@ -8,6 +9,7 @@ public interface IRepository<T> where T:Entity
     void Add(T entity);
     void Remove(T entity);
 }
+// SUNUM NOTU: Servislerin doğrudan EF Core'a bağlı kalmaması için veri saklama ve işlem sözleşmesini kullanıyorum.
 public interface IStore : IDisposable
 {
     IRepository<T> Set<T>() where T:Entity;
@@ -15,6 +17,7 @@ public interface IStore : IDisposable
     T InTransaction<T>(Func<T> action);
 }
 
+// SUNUM NOTU: DTO olarak yalnızca ekranın servise göndereceği verileri taşıyorum.
 public record PersonInput(string FirstName,string LastName,string? Phone=null,string? Email=null);
 public record InstructorInput(string FirstName,string LastName,string Specialty,string? Phone=null,string? Email=null);
 public record CourseInput(int InstructorId,string Name,Instrument Instrument,long FeeCents,int Capacity,DateOnly StartDate,DateOnly EndDate);
@@ -26,6 +29,7 @@ public record Recommendation(Instrument Instrument,string Explanation);
 public interface IRecommendationService { Recommendation Recommend(RecommendationInput input); }
 
 public enum DeleteOutcome { Deleted, Archived }
+// SUNUM NOTU: Parayı decimal TL'den long kuruşa çeviriyorum. Böylece kayan nokta yuvarlama hatalarını önlüyorum.
 public static class MoneyFormat
 {
     public static decimal ToLira(long cents)=>cents/100m;

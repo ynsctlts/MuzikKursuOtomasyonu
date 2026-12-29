@@ -45,6 +45,7 @@ public sealed class ReportQueryService : ServiceBase
                 return new PaymentRow(p.Id, p.EnrollmentId, e.Student, e.Course, p.PaidOn, p.AmountCents, p.Method, p.Note, p.IsVoided);
             }).ToList();
     }
+    // SUNUM NOTU: Öğrencinin kayıtlarını ve geçerli ödemelerini birleştirip toplam ücret, ödenen ve kalan borç hesaplıyorum.
     public StudentStatement Statement(int studentId)
     {
         var student = GetStudent(studentId);

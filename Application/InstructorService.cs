@@ -16,6 +16,7 @@ public sealed class InstructorService : ServiceBase
 
     public Instructor Find(int id) => GetInstructor(id);
 
+    // SUNUM NOTU: Eğitmen nesnesini oluşturup repository ve SaveChanges ile veritabanına ekliyorum.
     public Instructor Add(InstructorInput input)
     {
         var instructor = new Instructor(input.FirstName, input.LastName, input.Specialty, input.Phone, input.Email);
@@ -39,6 +40,7 @@ public sealed class InstructorService : ServiceBase
         Store.SaveChanges();
     }
 
+    // SUNUM NOTU: Kurs veya aylık ders geçmişi varsa kaydı koruyup arşivliyorum.
     public DeleteOutcome Delete(int id)
     {
         var instructor = Find(id);

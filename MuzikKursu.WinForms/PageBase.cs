@@ -6,6 +6,7 @@ internal class PageBase : UserControl
     protected readonly FlowLayoutPanel Toolbar = new();
     protected readonly Panel Body = new();
 
+    // SUNUM NOTU: Her liste ekranına ortak açıklama, araç çubuğu ve içerik paneli veriyorum; tekrar eden kodu azaltıyor.
     protected PageBase(string description)
     {
         BackColor = Theme.Background;
@@ -34,6 +35,7 @@ internal class PageBase : UserControl
         Toolbar.Controls.Add(button);
     }
 
+    // SUNUM NOTU: İşlem sırasında hata çıkarsa tek noktadan Türkçe uyarı gösteriyorum.
     protected void Run(Action action)
     {
         try { action(); }

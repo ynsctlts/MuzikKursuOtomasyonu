@@ -20,8 +20,10 @@ public sealed class MlCourseRecommendationService : IRecommendationService
 
     public MlCourseRecommendationService()
     {
+        // SUNUM NOTU: Modeli 40 kurmaca eğitim örneği ve 10 ayrı kurmaca değerlendirme örneğiyle hazırlıyorum.
         var train=Training(); var test=Evaluation();
         TrainingExampleCount=train.Length; EvaluationExampleCount=test.Length;
+        // SUNUM NOTU: Hedef/tarz metinlerini sayısallaştırıp deneyim ve süreyle birleştiriyorum; normalizasyon ve SDCA Maximum Entropy ile sınıflandırma eğitiliyor.
         var pipeline=ml.Transforms.Conversion.MapValueToKey("Label",nameof(Row.Label))
             .Append(ml.Transforms.Categorical.OneHotEncoding("GoalEncoded",nameof(Row.Goal)))
             .Append(ml.Transforms.Categorical.OneHotEncoding("StyleEncoded",nameof(Row.Style)))
@@ -29,6 +31,7 @@ public sealed class MlCourseRecommendationService : IRecommendationService
             .Append(ml.Transforms.NormalizeMeanVariance("Features"))
             .Append(ml.MulticlassClassification.Trainers.SdcaMaximumEntropy("Label","Features"))
             .Append(ml.Transforms.Conversion.MapKeyToValue("PredictedLabel"));
+        // SUNUM NOTU: Fit eğitim verisinden modeli öğrenir. Transform ve Evaluate ayrı sentetik örneklerde başarıyı ölçer; gerçek dünyada garanti vermez.
         model=pipeline.Fit(ml.Data.LoadFromEnumerable(train));
         var scored=model.Transform(ml.Data.LoadFromEnumerable(test));
         var metrics=ml.MulticlassClassification.Evaluate(scored,"Label","Score","PredictedLabel");
@@ -42,6 +45,7 @@ public sealed class MlCourseRecommendationService : IRecommendationService
             throw new DomainException("Geçerli hedef, tarz, deneyim ve haftalık süre seçin.");
         // Yeni motor her çağrıda oluşturulur; ortak PredictionEngine eşzamanlı kullanılmaz.
         using var engine=ml.Model.CreatePredictionEngine<Row,Prediction>(model);
+        // SUNUM NOTU: Predict öğrenci girdilerine göre enstrüman türü tahmin eder. İnternete veya ChatGPT API'sine ihtiyaç yok.
         var p=engine.Predict(new Row{Goal=input.Goal,Style=input.Style,ExperienceYears=input.ExperienceYears,HoursPerWeek=input.HoursPerWeek});
         if(!Enum.TryParse<Instrument>(p.PredictedLabel,out var instrument))throw new DomainException("Model geçerli öneri üretemedi.");
         return new(instrument,"ML.NET deneme modeli; seçilen hedef, müzik tarzı, deneyim ve haftalık süreye göre önerildi. Eğitim örnekleri sentetiktir; öneri kesin bir değerlendirme değildir.");

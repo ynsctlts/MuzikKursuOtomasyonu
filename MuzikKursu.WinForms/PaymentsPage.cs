@@ -45,6 +45,7 @@ internal sealed class PaymentsPage : PageBase
         grid.ClearSelection();
     }
 
+    // SUNUM NOTU: Tahsilat formundaki kayıt, tarih, ödeme yöntemi ve tutarı servise aktarıyorum. Kuruş kullanılması hesaplamayı kesin tutar.
     private void EditPayment(int? id)
     {
         using var backend = new BackendSession(factory);
@@ -71,6 +72,7 @@ internal sealed class PaymentsPage : PageBase
         })) Reload();
     }
 
+    // SUNUM NOTU: Ödemeyi fiziksel olarak silmek yerine servis üzerinden iptal ediyorum; finans geçmişi korunur.
     private void CancelPayment()
     {
         int id = Theme.SelectedId(grid);

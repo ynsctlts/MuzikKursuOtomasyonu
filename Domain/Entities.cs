@@ -3,11 +3,13 @@ using System.Text.RegularExpressions;
 namespace MuzikKursu.Domain;
 
 public sealed class DomainException(string message) : Exception(message);
+// SUNUM NOTU: Ortak Id özelliğini abstract Entity sınıfına koyuyorum; tüm varlıklar bu kimliği miras alır.
 public abstract class Entity { public int Id { get; private set; } }
 public enum Instrument { Guitar, Piano, Violin, Drums, Voice }
 public enum EnrollmentStatus { Active, Completed, Cancelled }
 public enum PaymentMethod { Cash, Card, Transfer }
 
+// SUNUM NOTU: Geçersiz metin, telefon, e-posta ve para tutarlarını tek yerde denetliyorum.
 public static class Guard
 {
     public static string Text(string? value, string label, int max = 120)
@@ -48,6 +50,7 @@ public static class Guard
     { if (!Enum.IsDefined(value)) throw new DomainException("Geçersiz seçim."); }
 }
 
+// SUNUM NOTU: Person ortak kişi bilgilerini tutar. Student ve Instructor kalıtımla bunları yeniden yazmadan kullanır.
 public abstract class Person : Entity
 {
     public string FirstName { get; private set; } = "";
@@ -57,6 +60,7 @@ public abstract class Person : Entity
     public bool IsActive { get; private set; } = true;
     public string FullName => $"{FirstName} {LastName}";
     protected Person() { }
+    // SUNUM NOTU: Özellikler private set ile korunur; değerleri doğrulayan bu metot üzerinden değiştiriyorum.
     protected void SetIdentity(string first, string last, string? phone, string? email)
     {
         var f = Guard.Text(first,"Ad",80); var l = Guard.Text(last,"Soyad",80);
@@ -65,12 +69,14 @@ public abstract class Person : Entity
     }
     public void SetActive(bool active) => IsActive=active;
 }
+// SUNUM NOTU: Student, Person'dan türetilir; kurucu ve Update kimlik doğrulamasını ortak metoda bırakır.
 public sealed class Student : Person
 {
     private Student() { }
     public Student(string first, string last, string? phone=null, string? email=null) => Update(first,last,phone,email);
     public void Update(string first,string last,string? phone,string? email) => SetIdentity(first,last,phone,email);
 }
+// SUNUM NOTU: Instructor da Person'dan türer ve fazladan uzmanlık bilgisi taşır.
 public sealed class Instructor : Person
 {
     public string Specialty { get; private set; } = "";
@@ -107,6 +113,7 @@ public sealed class Course : Entity
     }
     public void SetActive(bool active)=>IsActive=active;
 }
+// SUNUM NOTU: Bu varlık öğrenci ve kurs arasındaki ilişkiyi, kayıt tarihini, anlaşılmış ücreti ve durumu saklar.
 public sealed class Enrollment : Entity
 {
     public int StudentId { get; private set; }
