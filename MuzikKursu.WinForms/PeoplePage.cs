@@ -9,7 +9,7 @@ internal sealed class PeoplePage : PageBase
 {
     private readonly StoreFactory factory;
     private readonly bool teachers;
-    // SUNUM NOTU: DevExpress TextEdit arama kutusudur; yazılan metne göre kişi listesi yenilenir.
+    // SUNUM NOTU: Kişileri aramak için DevExpress TextEdit kutusu
     private readonly TextEdit search = new() { Width = 175, Margin = new Padding(5, 5, 8, 5) };
     private readonly CheckBox inactive = new() { Text = "Pasifleri göster", AutoSize = true, Margin = new Padding(5, 10, 8, 0) };
     private readonly MusicGrid grid;
@@ -47,14 +47,14 @@ internal sealed class PeoplePage : PageBase
         search.Properties.NullValuePrompt = "Ad veya bilgi ara";
         Toolbar.Controls.Add(search);
         Toolbar.Controls.Add(inactive);
-        // SUNUM NOTU: Metin değiştiğinde Reload çalışır; servis filtrelenmiş kayıtları getirir.
+        // SUNUM NOTU: Arama metni değiştikçe Reload ile listeyi yenileme
         search.TextChanged += (_, _) => Run(Reload);
         inactive.CheckedChanged += (_, _) => Run(Reload);
         grid.View.DoubleClick += (_, _) => { if (grid.IsDataRowAtCursor()) Run(() => EditPerson(Theme.SelectedId(grid))); };
         Reload();
     }
 
-    // SUNUM NOTU: Yeni bir backend oturumu açıp sorgu sonucunu grid'e aktarıyorum. Rows.Clear sadece ekranı temizler.
+    // SUNUM NOTU: Veritabanından listeyi alıp tabloyu doldurma. Rows.Clear sadece ekranı temizler
     private void Reload()
     {
         using var backend = new BackendSession(factory);
@@ -89,7 +89,7 @@ internal sealed class PeoplePage : PageBase
             using var backend = new BackendSession(factory);
             selected = teachers ? backend.Instructors.Find(id.Value) : backend.Students.Find(id.Value);
         }
-        // SUNUM NOTU: Öğrenci ve eğitmen bilgilerinin ortak diyalogdan alınması kod tekrarını önler.
+        // SUNUM NOTU: Öğrenci ve eğitmen ekleme/düzenleme için ortak form
         using var dialog = new EditorDialog(teachers ? "Eğitmen bilgileri" : "Öğrenci bilgileri");
         var first = dialog.TextField("Ad", selected?.FirstName);
         var last = dialog.TextField("Soyad", selected?.LastName);
@@ -107,7 +107,7 @@ internal sealed class PeoplePage : PageBase
             }
             else
             {
-                // SUNUM NOTU: Form alanlarından PersonInput veri nesnesini oluşturuyorum; kayıt ID'si varsa güncelleme, yoksa ekleme yapılıyor.
+                // SUNUM NOTU: Formdan PersonInput oluşturma, ID varsa güncelleme yoksa öğrenci ekleme
                 var input = new PersonInput(first.Text, last.Text, phone.Text, email.Text);
                 if (id.HasValue) backend.Students.Update(id.Value, input);
                 else backend.Students.Add(input);
@@ -115,7 +115,7 @@ internal sealed class PeoplePage : PageBase
         })) Reload();
     }
 
-    // SUNUM NOTU: Seçilen eğitmen ve ay için plan, yapılan ders sayısı ve ders başı ücretini formdan alıyorum.
+    // SUNUM NOTU: Seçilen eğitmenin ayı, planlanan ders, yapılan ders ve ücreti için form
     private void EditMonth()
     {
         int id = Theme.SelectedId(grid);
@@ -126,7 +126,7 @@ internal sealed class PeoplePage : PageBase
         var planned = dialog.NumberField("Planlanan ders", plan?.PlannedLessons ?? 0, 0, 1000);
         var completed = dialog.NumberField("Yapılan ders", plan?.CompletedLessons ?? 0, 0, 1000);
         var rate = dialog.NumberField("Ders başı ücret (TL)", MoneyFormat.ToLira(plan?.RateCents ?? 0), 0, 100000000, 2);
-        // SUNUM NOTU: Seçili ayın ders planı servise gönderiliyor. Tutarı kuruşa çeviriyorum; başarılı olunca liste yenileniyor.
+        // SUNUM NOTU: Aylık ders planını servise gönderme, ücret kuruşa çevrilip tablo yenileniyor
         if (dialog.Edit(FindForm(), () => backend.InstructorMonths.Save(
             id, selectedMonth, (int)planned.Value, (int)completed.Value, MoneyFormat.ToCents(rate.Value))))
             Reload();
@@ -152,7 +152,7 @@ internal sealed class PeoplePage : PageBase
         if (result == DeleteOutcome.Archived) MessageBox.Show("Geçmişi korunarak pasife alındı.");
     }
 
-    // SUNUM NOTU: Öğrenci ekstresini rapor servisinden alıyorum; anlaşılmış ücret, tahsilat ve kalan borç gösteriliyor.
+    // SUNUM NOTU: Öğrencinin ücret, ödeme ve borç bilgilerini gösterme
     private void Statement()
     {
         using var backend = new BackendSession(factory);

@@ -43,7 +43,7 @@ internal sealed class CoursesPage : PageBase
         grid.ClearSelection();
     }
 
-    // SUNUM NOTU: Kurs formunda eğitmen, enstrüman, kapasite, ücret ve tarih bilgilerini alıp servis üzerinden kaydediyorum.
+    // SUNUM NOTU: Kurs formundan eğitmen, enstrüman, kapasite, ücret ve tarih alma, servise gönderme
     private void EditCourse(int? id)
     {
         using var backend = new BackendSession(factory);

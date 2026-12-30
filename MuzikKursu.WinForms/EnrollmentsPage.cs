@@ -36,7 +36,7 @@ internal sealed class EnrollmentsPage : PageBase
         grid.ClearSelection();
     }
 
-    // SUNUM NOTU: Öğrenci ile kursun ID'lerini seçim alanından alıp EnrollmentService'e gönderiyorum; ilişki kayıt tablosunda kuruluyor.
+    // SUNUM NOTU: Öğrenci ve kurs ID'lerini alıp kayıt servisine gönderme
     private void AddEnrollment()
     {
         using var backend = new BackendSession(factory);

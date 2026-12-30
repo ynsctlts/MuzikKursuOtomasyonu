@@ -5,7 +5,7 @@ public sealed class StudentService : ServiceBase
 {
     public StudentService(IStore store) : base(store) { }
 
-    // SUNUM NOTU: Aktiflik ve arama metniyle öğrencileri filtreliyorum; soyad ve ada göre sıralıyorum.
+    // SUNUM NOTU: Öğrencileri arama ve aktiflik durumuna göre filtreleme, ada göre sıralama
     public IReadOnlyList<Student> List(string? search = null, bool includeInactive = false)
     {
         var students = StudentTable.Query()
@@ -22,7 +22,7 @@ public sealed class StudentService : ServiceBase
 
     public Student Find(int id) => GetStudent(id);
 
-    // SUNUM NOTU: Öğrenci nesnesini kurucu ile oluşturuyorum. Repository ekler, Store.SaveChanges gerçek SQLite kaydını gerçekleştirir.
+    // SUNUM NOTU: Yeni Student nesnesi oluşturma, Add ile ekleme, SaveChanges ile SQLite'a kaydetme
     public Student Add(PersonInput input)
     {
         var student = new Student(input.FirstName, input.LastName, input.Phone, input.Email);
@@ -31,7 +31,7 @@ public sealed class StudentService : ServiceBase
         return student;
     }
 
-    // SUNUM NOTU: ID ile mevcut öğrenciyi bulup Update üzerinden doğrulayarak yeni bilgileri kaydediyorum.
+    // SUNUM NOTU: ID ile öğrenciyi bulma ve bilgilerini güncelleme
     public void Update(int id, PersonInput input)
     {
         var student = Find(id);
@@ -51,7 +51,7 @@ public sealed class StudentService : ServiceBase
         Store.SaveChanges();
     }
 
-    // SUNUM NOTU: Geçmişi olan öğrenciyi doğrudan silmiyorum; pasife alıyorum. Aktif kursu varsa önce kayıt durumunun çözülmesi gerekiyor.
+    // SUNUM NOTU: Geçmişi olan öğrenciyi silmeden pasife alma. Aktif kurs varsa önce kayıt çözülmeli
     public DeleteOutcome Delete(int id)
     {
         var student = Find(id);

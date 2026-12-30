@@ -15,7 +15,7 @@ public sealed class PaymentService : ServiceBase
 
     public Payment Find(int id) => GetPayment(id);
 
-    // SUNUM NOTU: İptal edilmemiş ödemelerin toplamını hesaplıyorum; düzenlemede eski ödeme iki kez sayılmıyor.
+    // SUNUM NOTU: İptal olmayan ödemelerin toplamı. Düzenlenen ödeme iki kez sayılmıyor
     private long Paid(int enrollmentId, int? except = null)
     {
         var payments = PaymentTable.Query()
@@ -25,7 +25,7 @@ public sealed class PaymentService : ServiceBase
         return payments.Select(p => (long?)p.AmountCents).Sum() ?? 0;
     }
 
-    // SUNUM NOTU: Tutarın pozitif olmasını, tarihin kayıttan önce olmamasını ve kalan borcu aşmamasını kontrol ediyorum.
+    // SUNUM NOTU: Tutar pozitif mi, tarih doğru mu, kalan borcu aşıyor mu kontrolü
     private void Validate(Enrollment enrollment, PaymentInput input, int? except = null)
     {
         if (enrollment.Status == EnrollmentStatus.Cancelled)
@@ -39,7 +39,7 @@ public sealed class PaymentService : ServiceBase
             throw new DomainException("Ödeme kalan borcu aşamaz.");
     }
 
-    // SUNUM NOTU: Kalan borç = kayıt anındaki anlaşılmış ücret - geçerli ödemeler. İptal edilmiş kayıtta bakiye sıfır.
+    // SUNUM NOTU: Kalan borç = kayıt ücreti - geçerli ödemeler. İptal edilen kayıt için sıfır
     public EnrollmentBalance Balance(int enrollmentId)
     {
         var enrollment = GetEnrollment(enrollmentId);
@@ -49,7 +49,7 @@ public sealed class PaymentService : ServiceBase
         return new EnrollmentBalance(enrollment.Id, enrollment.AgreedFeeCents, paid, remaining);
     }
 
-    // SUNUM NOTU: Ödeme nesnesini transaction içinde doğrulayıp ekliyorum; SaveChanges ile kaydediliyor.
+    // SUNUM NOTU: Ödemeyi kontrol etme, ekleme ve transaction içinde kaydetme
     public Payment Add(int enrollmentId, PaymentInput input)
     {
         return Store.InTransaction(() =>
@@ -77,7 +77,7 @@ public sealed class PaymentService : ServiceBase
         });
     }
 
-    // SUNUM NOTU: Ödeme silme aslında mantıksal iptaldir. IsVoided işaretlenir, eski kayıt saklanır.
+    // SUNUM NOTU: Silme yerine IsVoided ile iptal, ödeme geçmişi kalıyor
     public void Delete(int id)
     {
         Store.InTransaction(() =>

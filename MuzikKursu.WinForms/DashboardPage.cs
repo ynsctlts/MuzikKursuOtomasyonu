@@ -9,7 +9,7 @@ internal sealed class DashboardPage : UserControl
         Font = Theme.NormalFont;
         BackColor = Theme.Background;
         using var backend = new BackendSession(factory);
-        // SUNUM NOTU: Genel bakış ekranında toplamları DashboardService'den alıyorum; kartlar hazır hesaplanmış bilgileri gösterir.
+        // SUNUM NOTU: Genel bakış kartları için hesaplanan toplamları servisten alma
         var summary = backend.Dashboard.GetSummary();
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 3, BackColor = Theme.Background };
