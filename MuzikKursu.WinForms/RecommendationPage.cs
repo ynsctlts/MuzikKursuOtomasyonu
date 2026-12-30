@@ -55,14 +55,14 @@ internal sealed class RecommendationPage : PageBase
 
     private void Recommend()
     {
-        // SUNUM NOTU: İlk öneride ML.NET modelini oluşturma, sonraki öneride aynı modeli kullanma
+        // İLK ÖNERİDE ML.NET MODELİNİ OLUŞTURMA SONRAKİ ÖNERİDE AYNI MODELİ KULLANMA
         model ??= new MlCourseRecommendationService();
         var input = new RecommendationInput(MlCourseRecommendationService.Goals[goal.SelectedIndex],
             MlCourseRecommendationService.Styles[style.SelectedIndex], (float)experience.Value, (float)hours.Value);
-        // SUNUM NOTU: Seçilen hedef, tarz, deneyim ve haftalık süre ile öneri alma
+        // SEÇİLEN HEDEF TARZ DENEYİM VE HAFTALIK SÜRE İLE ÖNERİ ALMA
         var recommendation = model.Recommend(input);
         using var backend = new BackendSession(factory);
-        // SUNUM NOTU: Önerilen enstrümana uygun ve boş yeri olan kursları gösterme
+        // ÖNERİLEN ENSTRÜMANA UYGUN VE BOŞ YERİ OLAN KURSLARI GÖSTERME
         var courses = backend.Reports.Courses().Where(c => c.Instrument == recommendation.Instrument && c.Vacant > 0).ToList();
         string available = courses.Count == 0 ? "Şu anda uygun açık kurs bulunmuyor." : "Uygun kurslar: " + string.Join(", ", courses.Select(c => c.Name));
         result.Text = "ÖNERİ: " + Theme.InstrumentName(recommendation.Instrument) + "\n\n" + available +

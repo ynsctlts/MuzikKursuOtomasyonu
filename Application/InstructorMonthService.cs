@@ -19,7 +19,7 @@ public sealed class InstructorMonthService : ServiceBase
         return MonthTable.Query().SingleOrDefault(x => x.InstructorId == instructorId && x.Month == month);
     }
 
-    // SUNUM NOTU: Eğitmen ve ay seçimi. Kayıt yoksa ekle, varsa güncelle
+    // EĞİTMEN VE AY SEÇİMİ KAYIT YOKSA EKLE VARSA GÜNCELLE
     public void Save(int instructorId, DateOnly date, int planned, int completed, long rateCents)
     {
         GetInstructor(instructorId);

@@ -16,7 +16,7 @@ public sealed class InstructorService : ServiceBase
 
     public Instructor Find(int id) => GetInstructor(id);
 
-    // SUNUM NOTU: Eğitmen bilgileriyle nesne oluşturma ve SaveChanges ile kaydetme
+    // EĞİTMEN BİLGİLERİYLE NESNE OLUŞTURMA VE SAVECHANGES İLE KAYDETME
     public Instructor Add(InstructorInput input)
     {
         var instructor = new Instructor(input.FirstName, input.LastName, input.Specialty, input.Phone, input.Email);
@@ -40,7 +40,7 @@ public sealed class InstructorService : ServiceBase
         Store.SaveChanges();
     }
 
-    // SUNUM NOTU: Kurs veya ders geçmişi olan eğitmeni silmeden pasife alma
+    // KURS VEYA DERS GEÇMİŞİ OLAN EĞİTMENİ SİLMEDEN PASİFE ALMA
     public DeleteOutcome Delete(int id)
     {
         var instructor = Find(id);

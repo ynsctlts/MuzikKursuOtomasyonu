@@ -21,7 +21,7 @@ public sealed class CourseService : ServiceBase
             throw new DomainException("Pasif eğitmene kurs atanamaz.");
     }
 
-    // SUNUM NOTU: Eğitmen ve kurs bilgileri doğruysa kursu oluşturup kaydetme
+    // EĞİTMEN VE KURS BİLGİLERİ DOĞRUYSA KURSU OLUŞTURUP KAYDETME
     public Course Add(CourseInput i)
     {
         ValidateInstructor(i.InstructorId);

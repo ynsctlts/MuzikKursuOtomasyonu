@@ -1,7 +1,7 @@
 using MuzikKursu.Domain;
 namespace MuzikKursu.Application;
 
-// SUNUM NOTU: Bütün tablolar için ortak ekleme, bulma, listeleme ve silme işlemleri
+// BÜTÜN TABLOLAR İÇİN ORTAK EKLEME BULMA LİSTELEME VE SİLME İŞLEMLERİ
 public interface IRepository<T> where T:Entity
 {
     IQueryable<T> Query();
@@ -9,7 +9,7 @@ public interface IRepository<T> where T:Entity
     void Add(T entity);
     void Remove(T entity);
 }
-// SUNUM NOTU: Servislerin veritabanına erişmek için kullandığı ortak arayüz
+// SERVİSLERİN VERİTABANINA ERİŞMEK İÇİN KULLANDIĞI ORTAK ARAYÜZ
 public interface IStore : IDisposable
 {
     IRepository<T> Set<T>() where T:Entity;
@@ -17,7 +17,7 @@ public interface IStore : IDisposable
     T InTransaction<T>(Func<T> action);
 }
 
-// SUNUM NOTU: Formdaki bilgileri servise taşımak için DTO
+// FORMDAKİ BİLGİLERİ SERVİSE TAŞIMAK İÇİN DTO
 public record PersonInput(string FirstName,string LastName,string? Phone=null,string? Email=null);
 public record InstructorInput(string FirstName,string LastName,string Specialty,string? Phone=null,string? Email=null);
 public record CourseInput(int InstructorId,string Name,Instrument Instrument,long FeeCents,int Capacity,DateOnly StartDate,DateOnly EndDate);
@@ -29,7 +29,7 @@ public record Recommendation(Instrument Instrument,string Explanation);
 public interface IRecommendationService { Recommendation Recommend(RecommendationInput input); }
 
 public enum DeleteOutcome { Deleted, Archived }
-// SUNUM NOTU: TL'yi kuruşa çevirme. Para hesabında yuvarlama sorununu önlemek için
+// TL'Yİ KURUŞA ÇEVİRME PARA HESABINDA YUVARLAMA SORUNUNU ÖNLEMEK İÇİN
 public static class MoneyFormat
 {
     public static decimal ToLira(long cents)=>cents/100m;

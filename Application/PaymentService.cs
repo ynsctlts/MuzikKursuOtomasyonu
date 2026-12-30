@@ -15,7 +15,7 @@ public sealed class PaymentService : ServiceBase
 
     public Payment Find(int id) => GetPayment(id);
 
-    // SUNUM NOTU: İptal olmayan ödemelerin toplamı. Düzenlenen ödeme iki kez sayılmıyor
+    // İPTAL OLMAYAN ÖDEMELERİN TOPLAMI DÜZENLENEN ÖDEME İKİ KEZ SAYILMIYOR
     private long Paid(int enrollmentId, int? except = null)
     {
         var payments = PaymentTable.Query()
@@ -25,7 +25,7 @@ public sealed class PaymentService : ServiceBase
         return payments.Select(p => (long?)p.AmountCents).Sum() ?? 0;
     }
 
-    // SUNUM NOTU: Tutar pozitif mi, tarih doğru mu, kalan borcu aşıyor mu kontrolü
+    // TUTAR POZİTİF Mİ TARİH DOĞRU MU KALAN BORCU AŞIYOR MU KONTROLÜ
     private void Validate(Enrollment enrollment, PaymentInput input, int? except = null)
     {
         if (enrollment.Status == EnrollmentStatus.Cancelled)
@@ -39,7 +39,7 @@ public sealed class PaymentService : ServiceBase
             throw new DomainException("Ödeme kalan borcu aşamaz.");
     }
 
-    // SUNUM NOTU: Kalan borç = kayıt ücreti - geçerli ödemeler. İptal edilen kayıt için sıfır
+    // KALAN BORÇ = KAYIT ÜCRETİ - GEÇERLİ ÖDEMELER İPTAL EDİLEN KAYIT İÇİN SIFIR
     public EnrollmentBalance Balance(int enrollmentId)
     {
         var enrollment = GetEnrollment(enrollmentId);
@@ -49,7 +49,7 @@ public sealed class PaymentService : ServiceBase
         return new EnrollmentBalance(enrollment.Id, enrollment.AgreedFeeCents, paid, remaining);
     }
 
-    // SUNUM NOTU: Ödemeyi kontrol etme, ekleme ve transaction içinde kaydetme
+    // ÖDEMEYİ KONTROL ETME EKLEME VE TRANSACTİON İÇİNDE KAYDETME
     public Payment Add(int enrollmentId, PaymentInput input)
     {
         return Store.InTransaction(() =>
@@ -77,7 +77,7 @@ public sealed class PaymentService : ServiceBase
         });
     }
 
-    // SUNUM NOTU: Silme yerine IsVoided ile iptal, ödeme geçmişi kalıyor
+    // SİLME YERİNE ISVOİDED İLE İPTAL ÖDEME GEÇMİŞİ KALIYOR
     public void Delete(int id)
     {
         Store.InTransaction(() =>

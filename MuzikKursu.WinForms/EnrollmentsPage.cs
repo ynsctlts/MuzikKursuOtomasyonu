@@ -36,7 +36,7 @@ internal sealed class EnrollmentsPage : PageBase
         grid.ClearSelection();
     }
 
-    // SUNUM NOTU: Öğrenci ve kurs ID'lerini alıp kayıt servisine gönderme
+    // ÖĞRENCİ VE KURS ID'LERİNİ ALIP KAYIT SERVİSİNE GÖNDERME
     private void AddEnrollment()
     {
         using var backend = new BackendSession(factory);

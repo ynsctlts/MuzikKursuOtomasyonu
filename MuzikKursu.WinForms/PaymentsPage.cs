@@ -45,7 +45,7 @@ internal sealed class PaymentsPage : PageBase
         grid.ClearSelection();
     }
 
-    // SUNUM NOTU: Ödeme formundaki tarih, kayıt, yöntem ve tutarı servise gönderme. Tutar kuruş olarak
+    // ÖDEME FORMUNDAKİ TARİH KAYIT YÖNTEM VE TUTARI SERVİSE GÖNDERME TUTAR KURUŞ OLARAK
     private void EditPayment(int? id)
     {
         using var backend = new BackendSession(factory);
@@ -72,7 +72,7 @@ internal sealed class PaymentsPage : PageBase
         })) Reload();
     }
 
-    // SUNUM NOTU: Ödemeyi veritabanından silmeden iptal etme
+    // ÖDEMEYİ VERİTABANINDAN SİLMEDEN İPTAL ETME
     private void CancelPayment()
     {
         int id = Theme.SelectedId(grid);

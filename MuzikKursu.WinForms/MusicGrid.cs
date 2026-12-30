@@ -10,7 +10,7 @@ namespace MuzikKursu.WinForms;
 // kalıcı veriler ve kurallar eski SQLite backend'de kalır.
 internal sealed class MusicGrid : GridControl
 {
-    // SUNUM NOTU: DataTable ekrandaki geçici liste, kalıcı veriler SQLite'ta
+    // DATATABLE EKRANDAKİ GEÇİCİ LİSTE KALICI VERİLER SQLİTE'TA
     private readonly DataTable table = new();
     public GridView View { get; }
     public DataRowCollection Rows => table.Rows;
@@ -23,14 +23,14 @@ internal sealed class MusicGrid : GridControl
         foreach (string header in headers)
             table.Columns.Add(header, header == "ID" ? typeof(int) : typeof(string));
 
-        // SUNUM NOTU: DevExpress GridControl tablo için, GridView satır ve sütun görünümü için
+        // DEVEXPRESS GRİDCONTROL TABLO İÇİN GRİDVİEW SATIR VE SÜTUN GÖRÜNÜMÜ İÇİN
         View = new GridView(this);
         MainView = View;
         ViewCollection.Add(View);
-        // SUNUM NOTU: DataSource ile DataTable'ı tabloya bağlama
+        // DATASOURCE İLE DATATABLE'I TABLOYA BAĞLAMA
         DataSource = table;
 
-        // SUNUM NOTU: Tablo sadece okunabilir, değişiklikler düzenleme formundan yapılıyor
+        // TABLO SADECE OKUNABİLİR DEĞİŞİKLİKLER DÜZENLEME FORMUNDAN YAPILIYOR
         View.OptionsBehavior.Editable = false;
         View.OptionsBehavior.ReadOnly = true;
         View.OptionsView.ShowGroupPanel = false;
@@ -39,7 +39,7 @@ internal sealed class MusicGrid : GridControl
         View.OptionsSelection.EnableAppearanceFocusedCell = false;
         View.RowHeight = 34;
         View.ColumnPanelRowHeight = 42;
-        // SUNUM NOTU: Tablo başlığında ve satırlarda ortak tema renkleri
+        // TABLO BAŞLIĞINDA VE SATIRLARDA ORTAK TEMA RENKLERİ
         View.Appearance.HeaderPanel.BackColor = Theme.Navy;
         View.Appearance.HeaderPanel.ForeColor = Color.White;
         View.Appearance.HeaderPanel.Font = Theme.BoldFont;
@@ -60,7 +60,7 @@ internal sealed class MusicGrid : GridControl
         {
             var column = View.Columns.AddField(header);
             column.Caption = header;
-            // SUNUM NOTU: ID sütununu kullanıcıdan gizleme, işlemlerde gerçek ID kullanılacak
+            // ID SÜTUNUNU KULLANICIDAN GİZLEME İŞLEMLERDE GERÇEK ID KULLANILACAK
             column.Visible = header != "ID";
             if (column.Visible) column.VisibleIndex = index++;
             if (new[] { "Öğrenci", "Kurs", "Ad soyad", "E-posta", "Eğitmen" }.Contains(header))
@@ -74,7 +74,7 @@ internal sealed class MusicGrid : GridControl
     {
         if (View.FocusedRowHandle < 0 || !table.Columns.Contains("ID"))
             throw new DomainException("Önce listeden bir kayıt seçin.");
-        // SUNUM NOTU: Seçili satırın ID'sini GridView'dan alma, sıra numarasına göre değil ID ile işlem
+        // SEÇİLİ SATIRIN ID'SİNİ GRİDVİEW'DAN ALMA SIRA NUMARASINA GÖRE DEĞİL ID İLE İŞLEM
         var id = View.GetFocusedRowCellValue("ID");
         if (id is null || id == DBNull.Value)
             throw new DomainException("Önce listeden bir kayıt seçin.");

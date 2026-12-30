@@ -11,10 +11,10 @@ internal static class Program
         if (args.Length == 2 && args[0] == "--ui-smoke") return UiSmokeTest.Run(args[1]);
         try
         {
-            // SUNUM NOTU: Uygulamanın başında SQLite bağlantısını hazırlama, migration ile tabloları kurma
+            // UYGULAMANIN BAŞINDA SQLİTE BAĞLANTISINI HAZIRLAMA MİGRATİON İLE TABLOLARI KURMA
             var factory = new StoreFactory();
             factory.Initialize();
-            // SUNUM NOTU: Factory'yi ana forma gönderme ve uygulamayı başlatma
+            // FACTORY'Yİ ANA FORMA GÖNDERME VE UYGULAMAYI BAŞLATMA
             System.Windows.Forms.Application.Run(new Form1(factory));
             return 0;
         }

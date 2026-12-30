@@ -6,7 +6,7 @@ namespace MuzikKursu.WinForms;
 
 internal static class Theme
 {
-    // SUNUM NOTU: Tüm ekranlarda ortak lacivert, bordo ve açık zemin renkleri
+    // TÜM EKRANLARDA ORTAK LACİVERT BORDO VE AÇIK ZEMİN RENKLERİ
     public static readonly Color Navy = Color.FromArgb(23, 39, 65);
     public static readonly Color Burgundy = Color.FromArgb(116, 38, 60);
     public static readonly Color Background = Color.FromArgb(245, 247, 250);
@@ -23,12 +23,12 @@ internal static class Theme
         return button;
     }
 
-    // SUNUM NOTU: Her listede ortak DevExpress MusicGrid tablosunu oluşturma
+    // HER LİSTEDE ORTAK DEVEXPRESS MUSİCGRİD TABLOSUNU OLUŞTURMA
     public static MusicGrid Grid(params string[] headers) => new MusicGrid(headers);
 
     public static int SelectedId(MusicGrid grid) => grid.SelectedId();
 
-    // SUNUM NOTU: Kuruşu TL'ye çevirip Türkçe para biçiminde gösterme
+    // KURUŞU TL'YE ÇEVİRİP TÜRKÇE PARA BİÇİMİNDE GÖSTERME
     public static string Money(long cents) => MoneyFormat.ToLira(cents).ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) + " TL";
     public static string Date(DateOnly date) => date.ToString("dd.MM.yyyy");
     public static string Active(bool active) => active ? "Aktif" : "Pasif";

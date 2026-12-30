@@ -17,7 +17,7 @@ public sealed class EnrollmentService : ServiceBase
 
     public Enrollment Find(int id) => GetEnrollment(id);
 
-    // SUNUM NOTU: Kursa kayıt için aktiflik, tarih, boş yer ve çift kayıt kontrolü
+    // KURSA KAYIT İÇİN AKTİFLİK TARİH BOŞ YER VE ÇİFT KAYIT KONTROLÜ
     private Course ValidateActive(int studentId, int courseId, DateOnly date, int? exceptId = null)
     {
         var student = GetStudent(studentId);
@@ -42,7 +42,7 @@ public sealed class EnrollmentService : ServiceBase
         return course;
     }
 
-    // SUNUM NOTU: Kontrol ve ekleme aynı transaction içinde. Kayıt anındaki ücret ayrı tutuluyor
+    // KONTROL VE EKLEME AYNI TRANSACTİON İÇİNDE KAYIT ANINDAKİ ÜCRET AYRI TUTULUYOR
     public Enrollment Enroll(int studentId, int courseId, DateOnly date)
     {
         // Kontrol ve ekleme aynı işlem içinde yapılır.
@@ -76,7 +76,7 @@ public sealed class EnrollmentService : ServiceBase
         });
     }
 
-    // SUNUM NOTU: Kayıt iptal edilirken veya aktifleştirilirken ödeme ve kayıt kontrolü
+    // KAYIT İPTAL EDİLİRKEN VEYA AKTİFLEŞTİRİLİRKEN ÖDEME VE KAYIT KONTROLÜ
     public void ChangeStatus(int id, EnrollmentStatus status)
     {
         Store.InTransaction(() =>

@@ -8,9 +8,9 @@ public sealed class InstructorMonth : Entity
     public int PlannedLessons { get; private set; }
     public int CompletedLessons { get; private set; }
     public long RateCents { get; private set; }
-    // SUNUM NOTU: Planlanan tutar = planlanan ders sayısı x ders ücreti (kuruş)
+    // PLANLANAN TUTAR = PLANLANAN DERS SAYISI X DERS ÜCRETİ (KURUŞ)
     public long ExpectedCents => PlannedLessons * RateCents;
-    // SUNUM NOTU: Hak ediş = yapılan ders sayısı x ders ücreti. Ödendi demek değil
+    // HAK EDİŞ = YAPILAN DERS SAYISI X DERS ÜCRETİ ÖDENDİ DEMEK DEĞİL
     public long DueCents => CompletedLessons * RateCents;
 
     private InstructorMonth() { }
@@ -22,7 +22,7 @@ public sealed class InstructorMonth : Entity
         Update(planned, completed, rateCents);
     }
 
-    // SUNUM NOTU: Ders sayısı 0-1000, yapılan ders planı aşamaz, ücret negatif olamaz
+    // DERS SAYISI 0-1000 YAPILAN DERS PLANI AŞAMAZ ÜCRET NEGATİF OLAMAZ
     public void Update(int planned, int completed, long rateCents)
     {
         if (planned < 0 || planned > 1000 || completed < 0 || completed > planned)

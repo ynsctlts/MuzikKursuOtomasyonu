@@ -43,7 +43,7 @@ internal sealed class EditorDialog : Form
         CancelButton = cancel;
     }
 
-    // SUNUM NOTU: Ad, soyad gibi metin girdileri için DevExpress TextEdit, değerleri .Text ile okuma
+    // AD SOYAD GİBİ METİN GİRDİLERİ İÇİN DEVEXPRESS TEXTEDİT DEĞERLERİ .TEXT İLE OKUMA
     public TextEdit TextField(string label, string? value = null)
     {
         var input = new TextEdit { Text = value ?? "", Dock = DockStyle.Fill, Font = Theme.NormalFont };
@@ -51,7 +51,7 @@ internal sealed class EditorDialog : Form
         return input;
     }
 
-    // SUNUM NOTU: ComboBox ile listeden seçim. Görünen ad ve kayıt ID'si ayrı
+    // COMBOBOX İLE LİSTEDEN SEÇİM GÖRÜNEN AD VE KAYIT ID'Sİ AYRI
     public ComboBox ChoiceField(string label, IEnumerable<Choice> options, int? selectedValue = null)
     {
         var input = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill,
@@ -61,7 +61,7 @@ internal sealed class EditorDialog : Form
         return input;
     }
 
-    // SUNUM NOTU: Sayı girişlerinde alt-üst sınır ve ondalık basamak
+    // SAYI GİRİŞLERİNDE ALT-ÜST SINIR VE ONDALIK BASAMAK
     public NumericUpDown NumberField(string label, decimal value, decimal min, decimal max, int decimals = 0)
     {
         var input = new NumericUpDown { Dock = DockStyle.Fill, Minimum = min, Maximum = max, DecimalPlaces = decimals,
@@ -89,7 +89,7 @@ internal sealed class EditorDialog : Form
     }
 
     // Hata olursa pencere kapanmaz; kullanıcı girdisini düzeltebilir.
-    // SUNUM NOTU: Kaydet'e basılınca işlem çalışıyor, hata varsa pencere kapanmıyor
+    // KAYDET'E BASILINCA İŞLEM ÇALIŞIYOR HATA VARSA PENCERE KAPANMIYOR
     public bool Edit(IWin32Window? owner, Action commit)
     {
         save.Click += (_, _) =>

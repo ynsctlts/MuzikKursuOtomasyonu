@@ -20,10 +20,10 @@ public sealed class MlCourseRecommendationService : IRecommendationService
 
     public MlCourseRecommendationService()
     {
-        // SUNUM NOTU: Model için 40 yapay eğitim örneği, 10 ayrı test örneği
+        // MODEL İÇİN 40 YAPAY EĞİTİM ÖRNEĞİ 10 AYRI TEST ÖRNEĞİ
         var train=Training(); var test=Evaluation();
         TrainingExampleCount=train.Length; EvaluationExampleCount=test.Length;
-        // SUNUM NOTU: Hedef ve tarzı sayıya çevirme, deneyim ve süreyle birleştirme, SDCA ile model eğitimi
+        // HEDEF VE TARZI SAYIYA ÇEVİRME DENEYİM VE SÜREYLE BİRLEŞTİRME SDCA İLE MODEL EĞİTİMİ
         var pipeline=ml.Transforms.Conversion.MapValueToKey("Label",nameof(Row.Label))
             .Append(ml.Transforms.Categorical.OneHotEncoding("GoalEncoded",nameof(Row.Goal)))
             .Append(ml.Transforms.Categorical.OneHotEncoding("StyleEncoded",nameof(Row.Style)))
@@ -31,7 +31,7 @@ public sealed class MlCourseRecommendationService : IRecommendationService
             .Append(ml.Transforms.NormalizeMeanVariance("Features"))
             .Append(ml.MulticlassClassification.Trainers.SdcaMaximumEntropy("Label","Features"))
             .Append(ml.Transforms.Conversion.MapKeyToValue("PredictedLabel"));
-        // SUNUM NOTU: Fit modeli eğitir, Evaluate test sonucunu ölçer. Gerçek öğrenci verisi değil
+        // FİT MODELİ EĞİTİR EVALUATE TEST SONUCUNU ÖLÇER GERÇEK ÖĞRENCİ VERİSİ DEĞİL
         model=pipeline.Fit(ml.Data.LoadFromEnumerable(train));
         var scored=model.Transform(ml.Data.LoadFromEnumerable(test));
         var metrics=ml.MulticlassClassification.Evaluate(scored,"Label","Score","PredictedLabel");
@@ -45,7 +45,7 @@ public sealed class MlCourseRecommendationService : IRecommendationService
             throw new DomainException("Geçerli hedef, tarz, deneyim ve haftalık süre seçin.");
         // Yeni motor her çağrıda oluşturulur; ortak PredictionEngine eşzamanlı kullanılmaz.
         using var engine=ml.Model.CreatePredictionEngine<Row,Prediction>(model);
-        // SUNUM NOTU: Predict ile enstrüman tahmini. İnternet veya API gerekmiyor
+        // PREDİCT İLE ENSTRÜMAN TAHMİNİ İNTERNET VEYA API GEREKMİYOR
         var p=engine.Predict(new Row{Goal=input.Goal,Style=input.Style,ExperienceYears=input.ExperienceYears,HoursPerWeek=input.HoursPerWeek});
         if(!Enum.TryParse<Instrument>(p.PredictedLabel,out var instrument))throw new DomainException("Model geçerli öneri üretemedi.");
         return new(instrument,"ML.NET deneme modeli; seçilen hedef, müzik tarzı, deneyim ve haftalık süreye göre önerildi. Eğitim örnekleri sentetiktir; öneri kesin bir değerlendirme değildir.");
