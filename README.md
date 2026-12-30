@@ -1,6 +1,13 @@
 # Müzik Kursu Otomasyonu
 
-Fırat Üniversitesi NTP dönem projesi için hazırlanan C# / .NET 10 masaüstü müzik kursu otomasyonunun **çalışan standart WinForms sürümü**. Öğrenci, eğitmen, kurs, kurs kaydı, tahsilat, borç, dashboard, rapor verisi ve yerel makine öğrenmesi altyapısını içerir. Yedi arayüz ekranı mevcut backend ile çalışır. DevExpress WinForms bileşenleri lisans yetkisi doğrulanana kadar eklenmemiştir; bu nedenle DevExpress ödev koşulu henüz tamamlanmamıştır.
+Fırat Üniversitesi NTP dönem projesi için hazırlanan C# / .NET 10 masaüstü müzik kursu otomasyonunun **çalışan standart WinForms sürümü**. Öğrenci, eğitmen, kurs, kurs kaydı, tahsilat, borç, dashboard, rapor verisi ve yerel makine öğrenmesi altyapısını içerir. Yedi arayüz ekranı mevcut backend ile çalışır. Bu dal, DevExpress bağımlılığı olmayan ayrı standart WinForms sürümüdür.
+
+## Dönem projesi teslimi
+
+- [DevExpress değerlendirme sürümü ve kaynak kodu](https://github.com/ynsctlts/MuzikKursuOtomasyonu/tree/devexpress-evaluation)
+- [Yazılı dönem projesi raporu (PDF)](https://github.com/ynsctlts/MuzikKursuOtomasyonu/blob/devexpress-evaluation/docs/Muzik_Kursu_Otomasyonu_Donem_Projesi_Raporu.pdf)
+
+DevExpress dalında GridControl, GridView ve TextEdit bulunur. Eğitim amaçlı teslim ve dağıtım için uygun lisans/izin doğrulanmalıdır.
 
 ## Kurulum ve doğrulama
 
