@@ -4,7 +4,7 @@ Fırat Üniversitesi NTP dönem projesi için hazırlanan C# / .NET 10 masaüst�
 
 ## Dönem projesi raporu
 
-[7 sayfalık yazılı proje raporu (PDF)](docs/Muzik_Kursu_Otomasyonu_Donem_Projesi_Raporu.pdf). Rapor; uygulama amaçlarını, kullanılan teknolojileri, veri modelini, mimariyi, ekran görüntülerini, test sonuçlarını ve yapay zekâ katkısını açıklar. Kamuya açık kopyada öğrenci numarası boş bırakılmıştır.
+[7 sayfalık yazılı proje raporu (PDF)](docs/Muzik_Kursu_Otomasyonu_Donem_Projesi_Raporu.pdf). Rapor; uygulama amaçlarını, kullanılan teknolojileri, veri modelini, mimariyi, ekran görüntülerini, test sonuçlarını ve yapay zekâ katkısını açıklar. Öğrenci numarası kapakta yer alır.
 
 ## Kurulum ve doğrulama
 
